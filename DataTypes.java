@@ -3,9 +3,9 @@ import java.util.Scanner;
 public class DataTypes {
 
     private static int counterTasks = 0;
+    private static int nextId = 1;
     private static final int MAX_TASKS = 100;
-    private static String[] tasks = new String[MAX_TASKS];
-    private static boolean[] statusTasks = new boolean[MAX_TASKS];
+    private static Task[] tasks = new Task[MAX_TASKS];
     private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
@@ -53,49 +53,92 @@ public class DataTypes {
         }
         System.out.println("Список задач:");
         for (int i = 0; i < counterTasks; i++) {
-            if (statusTasks[i]) {
-                String statusTasksOne = "[X]";
-                System.out.println((i + 1) + ". " + statusTasksOne + " " + tasks[i]);
+            Task task = tasks[i];
+            String statusTasksOne;
+
+            if (task.getStatus()) {
+                statusTasksOne = "[X]";
             } else {
-                String statusTasksOne = "[ ]";
-                System.out.println((i + 1) + ". " + statusTasksOne + " " + tasks[i]);
+                statusTasksOne = "[ ]";
             }
+
+            System.out.println("Номер: " + (i + 1));
+            System.out.println("ID: " + task.getId());
+            System.out.println("Наименование: " + task.getName());
+            System.out.println("Описание: " + task.getDescription());
+            System.out.println("Дедлайн: " + task.getDeadline());
+            System.out.println("Приоритет: " + task.getPriority());
+            System.out.println("Статус: " + statusTasksOne);
+            System.out.println("--------------------");
         }
     }
 
     private static void addTask() {
-        String task = "";
-
         if (counterTasks >= MAX_TASKS) {
             System.out.println("Уже хранится " + MAX_TASKS + " задач.");
             return;
         }
+
+        System.out.println("Введите наименование задачи:");
+        String name = scanner.nextLine();
+
         System.out.println("Введите описание задачи:");
-        task = scanner.nextLine();
+        String description = scanner.nextLine();
+
+        System.out.println("Введите дедлайн задачи:");
+        String deadline = scanner.nextLine();
+
+        System.out.println("Введите приоритет задачи (от 1 до 3):");
+
+        if (!scanner.hasNextInt()) {
+            System.out.println("Введите приоритет числом.");
+            scanner.nextLine();
+            return;
+        }
+
+        int priority = scanner.nextInt();
+        scanner.nextLine();
+
+        if (priority < 1 || priority > 3) {
+            System.out.println("Некорректный приоритет.");
+            return;
+        }
+
+        boolean status = false;
+        int id = nextId;
+
+        Task task = new Task(priority, deadline, description, name, id, status);
         tasks[counterTasks] = task;
-        statusTasks[counterTasks] = false;
+
         counterTasks++;
+        nextId++;
         System.out.println("Задача добавлена");
     }
 
     private static void completeTask() {
         System.out.println("Введите номер задачи для отметки:");
+
         if (!scanner.hasNextInt()) {
             System.out.println("Введите номер задачи числом.");
             scanner.nextLine();
             return;
         }
+
         int taskNumber = scanner.nextInt();
         scanner.nextLine();
+
         if (taskNumber < 1 || taskNumber > counterTasks) {
             System.out.println("Некорректный номер задачи.");
             return;
         }
-        if (statusTasks[taskNumber - 1]) {
-            System.out.println("Задача " + tasks[taskNumber - 1] + " уже выполнена!");
+
+        Task task = tasks[taskNumber - 1];
+
+        if (task.getStatus()) {
+            System.out.println("Задача " + task.getName() + " уже выполнена!");
         } else {
-            statusTasks[taskNumber - 1] = true;
-            System.out.println("Задача " + tasks[taskNumber - 1] + " отмечена как выполненная!");
+            task.setStatus(true);
+            System.out.println("Задача " + task.getName() + " отмечена как выполненная!");
         }
     }
 
@@ -112,16 +155,16 @@ public class DataTypes {
             System.out.println("Некорректный номер задачи.");
             return;
         }
+
+        Task task = tasks[taskNumber - 1];
+
         counterTasks--;
-        System.out.println("Задача " + tasks[taskNumber - 1] + " удалена!");
+        System.out.println("Задача " + task.getName() + " удалена!");
+
         for (int i = (taskNumber - 1); i < counterTasks; i++) {
             tasks[i] = tasks[i + 1];
-            tasks[i + 1] = null;
-            statusTasks[i] = statusTasks[i + 1];
-            statusTasks[i + 1] = false;
         }
         tasks[counterTasks] = null;
-        statusTasks[counterTasks] = false;
     }
 }
 
